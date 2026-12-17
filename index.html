@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14504A">
+<title>সেকেরহাট জামে মসজিদ</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F4EF;--card:#fff;--ink:#14302A;--mute:#5E7069;--line:#DCE3DC;--pri:#14504A;--onpri:#fff;--gold:#B07F1E;--goldbg:#F7EBCF;--ok:#1E7A4F;--okbg:#DDF1E5}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1A17;--card:#15241F;--ink:#E6EFEA;--mute:#93A89F;--line:#26403A;--pri:#2E8C7F;--onpri:#06130F;--gold:#E0B25A;--goldbg:#3A2F14;--ok:#6FD3A0;--okbg:#17362A}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri",system-ui,sans-serif;font-size:16px;line-height:1.5}
+header{padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;background:var(--pri);color:var(--onpri)}
+header h1{margin:0;font-size:19px;font-weight:700}header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{padding:14px 14px 96px;max-width:640px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-size:12px;padding:9px 2px 8px;cursor:pointer}
+nav button b{display:block;font-size:19px;line-height:1.2}
+nav button.on{color:var(--pri);font-weight:600;box-shadow:inset 0 3px 0 var(--gold)}
+h2{font-size:17px;margin:14px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.mute{color:var(--mute);font-size:13px}.big{font-size:20px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:5px 13px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.p5{display:flex;gap:5px;margin-top:8px}
+.p5 button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:7px;padding:6px 0;font:inherit;font-size:12.5px;cursor:pointer}
+.p5 button.on{background:var(--okbg);color:var(--ok);border-color:var(--ok);font-weight:600}
+.sum{display:flex;gap:8px;margin-bottom:10px}.sum div{flex:1;background:var(--goldbg);border-radius:10px;padding:9px 12px}.sum strong{font-size:22px;display:block;line-height:1.2}
+input,textarea,select{width:100%;font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:8px}
+.btn{border:0;background:var(--pri);color:var(--onpri);font:inherit;font-weight:600;border-radius:8px;padding:9px 16px;cursor:pointer}
+a.call{color:var(--pri);text-decoration:none;font-weight:600;font-size:14px;border:1px solid var(--line);border-radius:20px;padding:4px 11px;white-space:nowrap}
+.tag{font-size:12px;border-radius:5px;padding:1px 8px;background:var(--goldbg);color:var(--gold);font-weight:600}.tag.ok{background:var(--okbg);color:var(--ok)}
+.chk{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--onpri);font-size:17px;cursor:pointer;flex:none}.chk.on{background:var(--ok);border-color:var(--ok)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--goldbg);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;flex:none;cursor:pointer}.av img{width:100%;height:100%;object-fit:cover}
+.nx{border-color:var(--gold);background:var(--goldbg)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal span{font-size:12px;color:var(--mute)}
+.cd{padding:7px 0;border-radius:8px;font-size:14px;position:relative}.cd.fri{background:var(--goldbg);color:var(--gold);font-weight:700}.cd.tod{outline:2px solid var(--pri);outline-offset:-2px}
+.cd u{position:absolute;left:50%;bottom:2px;width:5px;height:5px;margin-left:-2px;border-radius:50%;background:var(--ok)}
+</style>
+</head>
+<body>
+<header class="row"><div><h1>সেকেরহাট কেন্দ্রীয় বড় জামে মসজিদ</h1><p id="today"></p></div><button id="adm" class="chip"></button></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,collection,doc,setDoc,addDoc,deleteDoc,updateDoc,onSnapshot,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ===== এখানে Firebase কনফিগ বসবে =====
+const firebaseConfig={apiKey:"AIzaSyCAv0XzpfDKsfUuwkSF3nhskjcJL0CY_5Q",authDomain:"sekerhat-mosque.firebaseapp.com",projectId:"sekerhat-mosque",storageBucket:"sekerhat-mosque.firebasestorage.app",messagingSenderId:"149056596601",appId:"1:149056596601:web:8e3599563a8e9fcf65c2a8"};
+// =====================================
+const ADMIN='sekerhatcentralmosque@gmail.com';
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const P=['ফজর','যোহর','আসর','মাগরিব','এশা'],T0=['05:15','13:00','16:00','17:25','19:00','13:30'];
+const TABS=[['time','⏰','সময়'],['notice','📢','নোটিশ'],['namaz','🕌','নামাজ'],['people','📞','ফোনবুক'],['meet','🤝','মিটিং'],['dev','🏗️','উন্নয়ন']];
+const bn=s=>String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const $=i=>document.getElementById(i),v=i=>$(i).value.trim(),dkey=lk(new Date());
+const D={times:{},notices:[],youth:[],namaz:{},people:[],meet:{},dev:[],config:{}};
+let user=null,isA=false,tab='time',grp=0,msg='',unsubs=[],cm=new Date().getMonth(),cy=new Date().getFullYear();
+$('today').textContent=new Date().toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+function sub(c){unsubs.push(onSnapshot(collection(db,c),s=>{
+ if(['times','namaz','meet','config'].includes(c)){D[c]={};s.docs.forEach(d=>D[c][d.id]=d.data())}
+ else D[c]=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>{msg='ডাটা আনা যায়নি: '+e.code;render()}))}
+onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];user=u;isA=!!u&&u.email===ADMIN&&u.emailVerified;msg=u&&!isA?'এই ইমেইল অ্যাডমিন নয়, তাই শুধু দেখতে পারবেন।':'';
+ ['times','notices'].forEach(sub);if(isA)['youth','namaz','people','meet','dev','config'].forEach(sub);render()});
+$('adm').onclick=()=>user?signOut(auth):signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{msg='লগইন হয়নি: '+e.code;render()});
+
+const av=(col,id,n,ph)=>`<label class="av">${ph?`<img src="${ph}" alt="">`:esc(n[0]||'?')}<input type="file" accept="image/*" hidden onchange="pic('${col}','${id}',this)"></label>`;
+const call=p=>`<a class="call" href="tel:${esc(p.ph)}">কল ${bn(esc(p.ph))}</a>`;
+const delB=(c,id)=>`<button class="chip" onclick="del('${c}','${id}')">মুছুন</button>`;
+const T=()=>(D.times.main&&D.times.main.t)||T0;
+
+const V={
+time(){const L=[...P,'জুমা'],t=T(),f=x=>{const[h,m]=x.split(':');return bn(+h%12||12)+':'+bn(m)},n=new Date(),nm=n.getHours()*60+n.getMinutes();
+let nx=t.slice(0,5).findIndex(x=>{const[h,m]=x.split(':');return+h*60+ +m>nm});if(nx<0)nx=0;
+const row=i=>`<div class="card row ${i==nx?'nx':''}"><b>${L[i]}</b>${isA?`<input type="time" value="${t[i]}" onchange="setTime(${i},this.value)" style="width:140px;margin:0">`:`<span class="big">${f(t[i])}</span>`}</div>`;
+const first=new Date(cy,cm,1),dim=new Date(cy,cm+1,0).getDate();let cells='';
+for(let i=0;i<first.getDay();i++)cells+='<i></i>';
+for(let d=1;d<=dim;d++){const k=lk(new Date(cy,cm,d));cells+=`<div class="cd ${new Date(cy,cm,d).getDay()==5?'fri':''} ${k==dkey?'tod':''}">${bn(d)}${D.meet[k]?'<u></u>':''}</div>`}
+return `<h2 style="margin-top:0">জামাতের সময়</h2><p class="mute" style="margin:-6px 0 10px">পরবর্তী ওয়াক্ত: ${L[nx]}${isA?' · সময় বদলাতে ঘড়িতে ট্যাপ করুন':''}</p>`+[0,1,2,3,4].map(row).join('')+`<h2>জুমার জামাত</h2>`+row(5)+
+`<h2>ক্যালেন্ডার</h2><div class="card"><div class="row" style="margin-bottom:8px"><button class="chip" onclick="cal(-1)">‹</button><b>${new Date(cy,cm,1).toLocaleDateString('bn-BD',{month:'long',year:'numeric'})}</b><button class="chip" onclick="cal(1)">›</button></div><div class="cal">${['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'].map(x=>`<span>${x}</span>`).join('')}${cells}</div><p class="mute" style="margin:8px 0 0">সোনালি দিন = শুক্রবার (মিটিং)</p></div>`},
+notice(){const a=[...D.notices].sort((x,y)=>(y.ts?y.ts.seconds:9e9)-(x.ts?x.ts.seconds:9e9));
+return `<h2 style="margin-top:0">নোটিশ বোর্ড</h2>${isA?`<div class="card"><textarea id="nt" rows="2" placeholder="নতুন নোটিশ লিখুন"></textarea><button class="btn" onclick="addN()">নোটিশ দিন</button></div>`:''}`+
+(a.length?a.map(n=>`<div class="card"><span class="mute">${bn(n.d||'')}</span><div>${esc(n.t)}</div>${isA?`<div style="margin-top:8px">${delB('notices',n.id)}</div>`:''}</div>`).join(''):'<p class="mute">এখনো কোনো নোটিশ নেই।</p>')},
+namaz(){const L=(D.config.main&&D.config.main.leaders)||['প্রথম দল','দ্বিতীয় দল','তৃতীয় দল','চতুর্থ দল'],day=D.namaz[dkey]||{},list=D.youth.filter(y=>y.g==grp);
+const cnt=a=>a.reduce((s,y)=>s+(day[y.id]||[]).filter(Boolean).length,0);
+return `<h2 style="margin-top:0">নামাজের হিসাব</h2><div class="sum"><div class="mute">আজ মোট জামাত<strong>${bn(cnt(D.youth))} / ${bn(D.youth.length*5)}</strong></div><div class="mute">এই দলে<strong>${bn(cnt(list))} / ${bn(list.length*5)}</strong></div></div>
+<div class="chips">${L.map((l,i)=>`<button class="chip ${i==grp?'on':''}" onclick="grp=${i};render()">${esc(l)}</button>`).join('')}</div>
+<input id="ln" value="${esc(L[grp])}" onchange="setLeader(this.value)" aria-label="দায়িত্বশীলের নাম">`+
+list.map(y=>{const a=day[y.id]||[0,0,0,0,0],c=a.filter(Boolean).length;return `<div class="card"><div class="row"><span class="row" style="justify-content:flex-start">${av('youth',y.id,y.n,y.photo)}<b>${esc(y.n)}</b></span><span class="tag ${c==5?'ok':''}">${bn(c)}/৫</span></div><div class="p5">${P.map((p,k)=>`<button class="${a[k]?'on':''}" onclick="tg('${y.id}',${k})">${p}</button>`).join('')}</div><div style="margin-top:8px">${delB('youth',y.id)}</div></div>`}).join('')+
+`<div class="card"><b>এই দলে নতুন সদস্য</b><input id="yn" placeholder="নাম"><button class="btn" onclick="addY()">যোগ করুন</button></div>`},
+people(){const sec=(t,k)=>`<h2>${t}</h2>`+D.people.filter(p=>p.type==k).map(p=>`<div class="card row">${av('people',p.id,p.n,p.photo)}<div style="flex:1"><b>${esc(p.n)}</b>${p.role?`<div class="mute">${esc(p.role)}</div>`:''}${delB('people',p.id)}</div>${call(p)}</div>`).join('');
+return sec('ইমাম ও মুয়াজ্জিন','staff')+sec('কমিটি সদস্য','com')+sec('নিয়মিত মুসল্লি','reg')+`<div class="card"><b>নতুন নাম যোগ</b><select id="pt"><option value="com">কমিটি সদস্য</option><option value="reg">নিয়মিত মুসল্লি</option><option value="staff">ইমাম/মুয়াজ্জিন</option></select><input id="pn" placeholder="নাম"><input id="pr" placeholder="পদ (ঐচ্ছিক)"><input id="pp" type="tel" placeholder="ফোন নম্বর"><button class="btn" onclick="addP()">যোগ করুন</button></div>`},
+meet(){const day=D.meet[dkey]||{},all=[...D.youth.map(y=>({id:y.id,n:y.n})),...D.people.filter(p=>p.type=='com').map(p=>({id:p.id,n:p.n}))],c=all.filter(x=>day[x.id]).length;
+return `<h2 style="margin-top:0">শুক্রবারের মিটিং</h2><div class="sum"><div class="mute">আজ উপস্থিত<strong>${bn(c)} জন</strong></div><div class="mute">মোট সদস্য<strong>${bn(all.length)} জন</strong></div></div>`+all.map(x=>`<div class="card row"><span>${esc(x.n)}</span><button class="chk ${day[x.id]?'on':''}" onclick="tm('${x.id}')">${day[x.id]?'✓':''}</button></div>`).join('')},
+dev(){const tot=D.dev.reduce((s,d)=>s+(+d.cost||0),0),dn=D.dev.filter(d=>d.done).reduce((s,d)=>s+(+d.cost||0),0);
+return `<h2 style="margin-top:0">উন্নয়নমূলক কাজ</h2><div class="sum"><div class="mute">মোট বাজেট<strong>${bn(tot)} ৳</strong></div><div class="mute">সম্পন্ন কাজে খরচ<strong>${bn(dn)} ৳</strong></div></div>`+
+D.dev.map(d=>`<div class="card"><div class="row"><b>${esc(d.t)}</b><span class="tag ${d.done?'ok':''}">${d.done?'সম্পন্ন':'চলমান'}</span></div><div class="row" style="margin-top:6px"><span class="mute">${bn(d.cost||0)} ৳</span><span><button class="chip" onclick="dd('${d.id}',${d.done?1:0})">${d.done?'চলমান করুন':'সম্পন্ন করুন'}</button> ${delB('dev',d.id)}</span></div></div>`).join('')+
+`<div class="card"><b>নতুন কাজ যোগ</b><input id="dt" placeholder="কাজের নাম"><input id="dc" type="number" inputmode="numeric" placeholder="আনুমানিক খরচ (টাকা)"><button class="btn" onclick="addD()">যোগ করুন</button></div>`}
+};
+function render(){const tabs=isA?TABS:TABS.slice(0,2);if(!tabs.some(t=>t[0]==tab))tab='time';
+$('adm').textContent=user?(isA?'অ্যাডমিন ✓ বের হোন':'বের হোন'):'অ্যাডমিন লগইন';
+$('main').innerHTML=(firebaseConfig.apiKey.startsWith('YOUR')?'<div class="card tag">Firebase কনফিগ এখনো বসানো হয়নি।</div>':'')+(msg?`<div class="card"><span class="tag">${esc(msg)}</span></div>`:'')+V[tab]();
+$('nav').innerHTML=tabs.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}
+const w=(c,id)=>doc(db,c,id);
+Object.assign(window,{render,go:t=>{tab=t;render();scrollTo(0,0)},cal:d=>{cm+=d;if(cm<0){cm=11;cy--}if(cm>11){cm=0;cy++}render()},
+setTime:(i,x)=>{if(!x)return;const t=[...T()];t[i]=x;setDoc(w('times','main'),{t})},
+addN:()=>{const t=v('nt');if(t)addDoc(collection(db,'notices'),{t,d:dkey,ts:serverTimestamp()})},
+del:(c,id)=>{if(confirm('মুছে ফেলবেন?'))deleteDoc(w(c,id))},
+tg:(id,k)=>{const a=[...((D.namaz[dkey]||{})[id]||[0,0,0,0,0])];a[k]=a[k]?0:1;setDoc(w('namaz',dkey),{[id]:a},{merge:true})},
+tm:id=>setDoc(w('meet',dkey),{[id]:(D.meet[dkey]||{})[id]?0:1},{merge:true}),
+addY:()=>{const n=v('yn');if(n)addDoc(collection(db,'youth'),{n,g:grp})},
+setLeader:x=>{const L=[...((D.config.main&&D.config.main.leaders)||['প্রথম দল','দ্বিতীয় দল','তৃতীয় দল','চতুর্থ দল'])];L[grp]=x.trim()||L[grp];setDoc(w('config','main'),{leaders:L})},
+addP:()=>{const n=v('pn'),ph=v('pp');if(n&&ph)addDoc(collection(db,'people'),{type:$('pt').value,n,role:v('pr'),ph})},
+addD:()=>{const t=v('dt');if(t)addDoc(collection(db,'dev'),{t,cost:+v('dc')||0,done:0})},
+dd:(id,x)=>updateDoc(w('dev',id),{done:x?0:1}),
+pic:(col,id,el)=>{const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);updateDoc(w(col,id),{photo:c.toDataURL('image/jpeg',.7)})};im.src=r.result};r.readAsDataURL(f)}});
+Object.defineProperty(window,'grp',{get:()=>grp,set:x=>{grp=x}});
+render();
+</script>
+</body>
+</html>
